@@ -1,0 +1,209 @@
+import 'package:flutter/material.dart';
+
+// Simple model for demo
+class Product {
+  final String title;
+  final String price;
+  const Product(this.title, this.price);
+}
+
+class CategoryPage extends StatefulWidget {
+  const CategoryPage({super.key});
+
+  @override
+  State<CategoryPage> createState() => _CategoryPageState();
+}
+
+class _CategoryPageState extends State<CategoryPage> {
+  // Large category list (more than 14)
+  final List<String> categories = const [
+    'Electronics',
+    'Apparel',
+    'Machinery',
+    'Beauty',
+    'Toys',
+    'Home & Garden',
+    'Sports',
+    'Automotive',
+    'Phones',
+    'Computers',
+    'Smart Watches',
+    'Furniture',
+    'Shoes',
+    'Bags',
+    'Baby Products',
+    'Groceries',
+    'Jewelry',
+    'Health',
+    'Office Supplies',
+    'Pet Supplies',
+    'Garden',
+    'Kitchen',
+    'Tools',
+    'Audio',
+  ];
+
+  int selectedIndex = 0;
+
+  // Demo products mapped by category index
+  final Map<int, List<Product>> productsByCategory = {
+    0: [
+      const Product('Popular Product 1', 'ETB 15,000'),
+      const Product('Popular Product 2', 'ETB 12,000'),
+      const Product('Popular Product 3', 'ETB 8,500'),
+    ],
+    1: [
+      const Product('Recommended 1', 'ETB 2,500'),
+      const Product('Recommended 2', 'ETB 1,200'),
+      const Product('Recommended 3', 'ETB 3,000'),
+    ],
+    // defaults for other categories
+  };
+
+  List<Product> _getProductsForCategory(int index) {
+    return productsByCategory[index] ??
+        List.generate(6, (i) => Product('${categories[index]} Item ${i + 1}', 'ETB ${(i + 1) * 100}'));
+  }
+
+  void _selectCategory(int index) {
+    setState(() {
+      selectedIndex = index;
+    });
+  }
+
+  Widget _buildProductGrid(List<Product> products) {
+    return GridView.builder(
+      shrinkWrap: true,
+      physics: const NeverScrollableScrollPhysics(),
+      padding: const EdgeInsets.symmetric(horizontal: 12.0, vertical: 8),
+      gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+        crossAxisCount: 2,
+        mainAxisSpacing: 12,
+        crossAxisSpacing: 12,
+        childAspectRatio: 0.78,
+      ),
+      itemCount: products.length,
+      itemBuilder: (context, i) {
+        final p = products[i];
+        return Card(
+          elevation: 2,
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Container(
+                height: 110,
+                decoration: BoxDecoration(
+                  color: Colors.grey.shade200,
+                  borderRadius: const BorderRadius.vertical(top: Radius.circular(8)),
+                ),
+                child: const Center(child: Icon(Icons.image, size: 50)),
+              ),
+              Padding(
+                padding: const EdgeInsets.all(8.0),
+                child: Text(p.title, style: const TextStyle(fontWeight: FontWeight.bold)),
+              ),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 8.0),
+                child: Text(p.price, style: const TextStyle(color: Colors.orange)),
+              ),
+              const Spacer(),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  TextButton(
+                    onPressed: () {
+                      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Added ${p.title}')));
+                    },
+                    child: const Text('Add'),
+                  ),
+                  IconButton(onPressed: () {}, icon: const Icon(Icons.favorite_border)),
+                ],
+              )
+            ],
+          ),
+        );
+      },
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      children: [
+        // LEFT: category buttons (vertical list)
+        Container(
+          width: 140,
+          color: Colors.grey.shade100,
+          child: ListView.separated(
+            itemCount: categories.length,
+            separatorBuilder: (_, __) => const Divider(height: 0),
+            itemBuilder: (context, index) {
+              final isSelected = index == selectedIndex;
+              return Material(
+                color: isSelected ? Colors.orange.shade50 : Colors.transparent,
+                child: InkWell(
+                  onTap: () => _selectCategory(index),
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 12),
+                    child: Text(
+                      categories[index],
+                      style: TextStyle(
+                        fontSize: 14,
+                        fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
+                        color: isSelected ? Colors.orange : Colors.black87,
+                      ),
+                    ),
+                  ),
+                ),
+              );
+            },
+          ),
+        ),
+
+        // RIGHT: products for selected category
+        Expanded(
+          child: SingleChildScrollView(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                // Popular Products
+                const Padding(
+                  padding: EdgeInsets.all(12.0),
+                  child: Text('Popular Products', style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold)),
+                ),
+                _buildProductGrid(_getProductsForCategory(0)),
+
+                // Recommendations
+                const Padding(
+                  padding: EdgeInsets.all(12.0),
+                  child: Text('Recommendations', style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold)),
+                ),
+                _buildProductGrid(_getProductsForCategory(1)),
+
+                // Selected category products
+                Padding(
+                  padding: const EdgeInsets.all(12.0),
+                  child: Row(
+                    children: [
+                      Text(categories[selectedIndex], style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold)),
+                      const Spacer(),
+                      IconButton(
+                        onPressed: () {
+                          ScaffoldMessenger.of(context)
+                              .showSnackBar(const SnackBar(content: Text('Filter tapped (demo)')));
+                        },
+                        icon: const Icon(Icons.tune),
+                      )
+                    ],
+                  ),
+                ),
+                _buildProductGrid(_getProductsForCategory(selectedIndex)),
+              ],
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}

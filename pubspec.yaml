@@ -1,0 +1,35 @@
+name: ethiocom_app
+description: "A Flutter app that opens your website with a splash screen and custom icon."
+publish_to: 'none'
+version: 1.0.0+1
+
+environment:
+  sdk: ">=3.0.0 <4.0.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  cupertino_icons: ^1.0.8
+  webview_flutter: ^4.0.7
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+  flutter_launcher_icons: ^0.13.1   # ✅ for custom app icons
+
+flutter:
+  uses-material-design: true
+
+  # ✅ Add your logo for splash screen and icon generation
+  assets:
+    - assets/logo.png
+
+# ✅ Launcher icon configuration
+flutter_icons:
+  android: true
+  ios: true
+  image_path: "assets/logo.png"
+  adaptive_icon_background: "#ffffff"
+  adaptive_icon_foreground: "assets/logo.png"
+
